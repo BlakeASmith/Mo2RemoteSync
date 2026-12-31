@@ -274,6 +274,7 @@ class SimpleCloudSyncDialog(QDialog):
             env["RCLONE_CONFIG_S3_ACCESS_KEY_ID"] = key
             env["RCLONE_CONFIG_S3_SECRET_ACCESS_KEY"] = secret
             env["RCLONE_CONFIG_S3_REGION"] = region
+            env["RCLONE_CONFIG_S3_LOCATION_CONSTRAINT"] = region
             env["AWS_ACCESS_KEY_ID"] = key
             env["AWS_SECRET_ACCESS_KEY"] = secret
             env["AWS_DEFAULT_REGION"] = region
