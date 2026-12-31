@@ -1,9 +1,43 @@
 #!/usr/bin/env bash
 set -euo pipefail
 REPO_RAW="https://raw.githubusercontent.com/BlakeASmith/Mo2RemoteSync/main"
-MO2_ROOT="${1:-/home/deck/Games/The Midnight Ride}"
+MO2_ROOT="${1:-}"
 
-# 1. Discover available AWS profiles from ~/.aws/config
+# 1. Auto-detect ModOrganizer.exe if no path passed
+if [ -z "$MO2_ROOT" ]; then
+  if [ -f "$PWD/ModOrganizer.exe" ]; then
+    MO2_ROOT="$PWD"
+  else
+    mapfile -t FOUND_MO2 < <(find "$HOME/Games" "$HOME" -maxdepth 4 -type f -name "ModOrganizer.exe" -printf "%h\n" 2>/dev/null | awk '!seen[$0]++')
+    if [ "${#FOUND_MO2[@]}" -eq 1 ]; then
+      MO2_ROOT="${FOUND_MO2[0]}"
+      echo "Detected MO2 instance: $MO2_ROOT"
+    elif [ "${#FOUND_MO2[@]}" -gt 1 ]; then
+      echo "Multiple MO2 instances found:"
+      for i in "${!FOUND_MO2[@]}"; do
+        echo "  $((i+1))) ${FOUND_MO2[$i]}"
+      done
+      read -r -p "Select MO2 folder [1-${#FOUND_MO2[@]}]: " MCHOICE </dev/tty
+      if [[ "$MCHOICE" =~ ^[0-9]+$ ]] && [ "$MCHOICE" -ge 1 ] && [ "$MCHOICE" -le "${#FOUND_MO2[@]}" ]; then
+        MO2_ROOT="${FOUND_MO2[$((MCHOICE-1))]}"
+      else
+        echo "Invalid selection." >&2
+        exit 1
+      fi
+    else
+      read -r -p "Enter path to your MO2 folder (containing ModOrganizer.exe): " MO2_ROOT </dev/tty
+    fi
+  fi
+fi
+
+MO2_ROOT="${MO2_ROOT%\"}"
+MO2_ROOT="${MO2_ROOT#\"}"
+if [ ! -f "$MO2_ROOT/ModOrganizer.exe" ]; then
+  echo "ModOrganizer.exe not found in: $MO2_ROOT" >&2
+  exit 1
+fi
+
+# 2. Discover available AWS profiles from ~/.aws/config
 mapfile -t PROFILES < <(aws configure list-profiles 2>/dev/null || true)
 PROFILE=""
 if [ "${#PROFILES[@]}" -eq 1 ]; then
