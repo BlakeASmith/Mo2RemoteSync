@@ -1,0 +1,11 @@
+[Unit]
+Description=AWS credentials FIFO bridge for MO2 (profile: %i)
+
+[Service]
+Environment="PATH=%h/.local/bin:/usr/local/bin:/usr/bin"
+ExecStart=%h/.local/bin/aws_creds_fifo.sh %i
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

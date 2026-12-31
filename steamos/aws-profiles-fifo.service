@@ -1,0 +1,10 @@
+[Unit]
+Description=AWS profiles list FIFO bridge for MO2
+
+[Service]
+ExecStart=%h/.local/bin/aws_profiles_fifo.sh
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
