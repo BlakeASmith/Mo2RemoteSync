@@ -181,6 +181,9 @@ class SimpleCloudSyncDialog(QDialog):
         self.log.setReadOnly(True)
         layout.addWidget(QLabel("Output:"))
         layout.addWidget(self.log)
+        btn_copy_log = QPushButton("Copy Output to Clipboard")
+        btn_copy_log.clicked.connect(lambda: QApplication.clipboard().setText(self.log.toPlainText()))
+        layout.addWidget(btn_copy_log)
 
     def _on_profile_changed(self, idx: int):
         info = self.profile_combo.itemData(idx)
@@ -335,6 +338,10 @@ class SimpleCloudSyncDialog(QDialog):
 
     def _append_log(self, text: str):
         self.log.appendPlainText(text)
+        try:
+            open(r"Z:\tmp\mo2_cloud_sync.log" if os.name == "nt" else "/tmp/mo2_cloud_sync.log", "a", encoding="utf-8").write(text + "\n")
+        except Exception:
+            pass
 
     def _run_cmd(self, cmd: List[str]):
         try:
