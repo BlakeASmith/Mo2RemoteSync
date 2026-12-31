@@ -276,6 +276,7 @@ class SimpleCloudSyncDialog(QDialog):
             env["RCLONE_CONFIG_S3_REGION"] = region
             env["RCLONE_CONFIG_S3_LOCATION_CONSTRAINT"] = region
             env["RCLONE_CONFIG_S3_LOCATION_CONSTRAINT"] = region
+            env["RCLONE_CONFIG_S3_LOCATION_CONSTRAINT"] = region
             env["AWS_ACCESS_KEY_ID"] = key
             env["AWS_SECRET_ACCESS_KEY"] = secret
             env["AWS_DEFAULT_REGION"] = region
@@ -435,6 +436,7 @@ class SimpleCloudSyncPlugin(mobase.IPluginTool):
             env["RCLONE_CONFIG_S3_ACCESS_KEY_ID"] = key
             env["RCLONE_CONFIG_S3_SECRET_ACCESS_KEY"] = secret
             env["RCLONE_CONFIG_S3_REGION"] = region
+            env["RCLONE_CONFIG_S3_LOCATION_CONSTRAINT"] = region
             env["RCLONE_CONFIG_S3_LOCATION_CONSTRAINT"] = region
         profiles_dir = os.path.join(self._organizer.basePath(), "profiles")
         cmd = [exe, "copy", f"{remote}/profiles", profiles_dir, "--include", "*/saves/**", "--update"] if direction == "pull" else [exe, "copy", profiles_dir, f"{remote}/profiles", "--include", "*/saves/**", "--update"]
